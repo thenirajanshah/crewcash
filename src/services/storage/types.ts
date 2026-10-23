@@ -1,0 +1,32 @@
+import { Group, Expense, Settlement, Activity } from '../../types';
+
+export interface DataStore {
+  // Groups
+  getGroups(): Promise<Group[]>;
+  getGroup(id: string): Promise<Group | null>;
+  saveGroup(group: Group): Promise<Group>;
+  deleteGroup(id: string): Promise<void>;
+
+  // Expenses
+  getExpenses(groupId?: string): Promise<Expense[]>;
+  getExpense(id: string): Promise<Expense | null>;
+  saveExpense(expense: Expense): Promise<Expense>;
+  deleteExpense(id: string): Promise<void>;
+
+  // Settlements
+  getSettlements(groupId?: string): Promise<Settlement[]>;
+  saveSettlement(settlement: Settlement): Promise<Settlement>;
+  deleteSettlement(id: string): Promise<void>;
+
+  // Activities
+  getActivities(groupId?: string): Promise<Activity[]>;
+  addActivity(activity: Omit<Activity, 'id' | 'timestamp'>): Promise<Activity>;
+
+  // Current User Identification (for friend views & "You owe / You are owed")
+  getCurrentUserId(): Promise<string>;
+  setCurrentUserId(id: string): Promise<void>;
+
+  // Demo seed management
+  resetToDemo(): Promise<void>;
+  clearAll(): Promise<void>;
+}
