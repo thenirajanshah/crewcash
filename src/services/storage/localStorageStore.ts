@@ -1,5 +1,5 @@
 import { DataStore } from './types';
-import { Group, Expense, Settlement, Activity } from '../../types';
+import { Group, Expense, Settlement, Activity, Member } from '../../types';
 import {
   DEMO_GROUPS,
   DEMO_EXPENSES,
@@ -18,6 +18,8 @@ const KEYS = {
 };
 
 export class LocalStorageStore implements DataStore {
+  readonly backendType = 'localstorage' as const;
+
   constructor() {
     this.ensureInitialized();
   }
@@ -51,20 +53,88 @@ export class LocalStorageStore implements DataStore {
     return groups.find((g) => g.id === id) || null;
   }
 
+  async getGroupByInviteCode(inviteCode: string): Promise<Group | null> {
+    const groups = await this.getGroups();
+    return (
+      groups.find(
+        (g) =>
+          g.inviteCode?.toLowerCase() === inviteCode.toLowerCase() ||
+          g.id.toLowerCase() === inviteCode.toLowerCase()
+      ) || null
+    );
+  }
+
+  async joinGroupViaInvite(
+    inviteCode: string,
+    memberName?: string,
+    upiId?: string
+  ): Promise<Group> {
+    const group = await this.getGroupByInviteCode(inviteCode);
+    if (!group) {
+      throw new Error('Group not found with this invite code');
+    }
+
+    const currentUserId = await this.getCurrentUserId();
+    const existingMember = group.members.find(
+      (m) => m.id === currentUserId || (m.userId && m.userId === currentUserId)
+    );
+
+    if (existingMember) {
+      return group;
+    }
+
+    const newMember: Member = {
+      id: currentUserId.startsWith('mem_')
+        ? currentUserId
+        : `mem_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      userId: currentUserId,
+      name: memberName?.trim() || 'New Member',
+      upiId: upiId?.trim() || undefined,
+      avatarColor: 'bg-indigo-500',
+    };
+
+    const updatedGroup: Group = {
+      ...group,
+      members: [...group.members, newMember],
+      updatedAt: new Date().toISOString(),
+    };
+
+    await this.saveGroup(updatedGroup);
+
+    await this.addActivity({
+      groupId: group.id,
+      type: 'MEMBER_ADDED',
+      title: 'Member Joined via Invite',
+      description: `${newMember.name} joined using the group invite link`,
+    });
+
+    return updatedGroup;
+  }
+
   async saveGroup(group: Group): Promise<Group> {
     const groups = await this.getGroups();
     const index = groups.findIndex((g) => g.id === group.id);
+    const withInviteCode: Group = {
+      ...group,
+      inviteCode:
+        group.inviteCode ||
+        `${group.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '-')
+          .slice(0, 8)}-${Math.random().toString(36).substring(2, 6)}`,
+    };
+
     if (index >= 0) {
-      groups[index] = { ...group, updatedAt: new Date().toISOString() };
+      groups[index] = { ...withInviteCode, updatedAt: new Date().toISOString() };
     } else {
       groups.push({
-        ...group,
+        ...withInviteCode,
         createdAt: group.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       });
     }
     localStorage.setItem(KEYS.GROUPS, JSON.stringify(groups));
-    return group;
+    return withInviteCode;
   }
 
   async deleteGroup(id: string): Promise<void> {
@@ -72,7 +142,6 @@ export class LocalStorageStore implements DataStore {
     const filtered = groups.filter((g) => g.id !== id);
     localStorage.setItem(KEYS.GROUPS, JSON.stringify(filtered));
 
-    // Cascade delete expenses, settlements, activities
     const expenses = await this.getExpenses();
     localStorage.setItem(KEYS.EXPENSES, JSON.stringify(expenses.filter((e) => e.groupId !== id)));
 
@@ -176,7 +245,6 @@ export class LocalStorageStore implements DataStore {
       timestamp: new Date().toISOString(),
     };
     activities.unshift(newActivity);
-    // Keep last 100 activities
     const trimmed = activities.slice(0, 100);
     localStorage.setItem(KEYS.ACTIVITIES, JSON.stringify(trimmed));
     return newActivity;

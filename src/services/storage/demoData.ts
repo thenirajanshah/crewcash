@@ -8,6 +8,7 @@ export const DEMO_GROUPS: Group[] = [
     name: 'Goa Trip 🏖️',
     description: 'Beach holiday & water sports in North Goa',
     currency: 'INR',
+    inviteCode: 'goa-trip',
     members: [
       { id: 'mem_rahul', name: 'Rahul (You)', email: 'rahul@crewcash.app', upiId: 'rahul@okaxis', avatarColor: 'bg-indigo-500' },
       { id: 'mem_priya', name: 'Priya Patel', email: 'priya@example.com', upiId: 'priya.patel@okhdfcbank', avatarColor: 'bg-rose-500' },
@@ -22,6 +23,7 @@ export const DEMO_GROUPS: Group[] = [
     name: 'Flat 402 Roomies 🏠',
     description: 'Monthly apartment shared utilities & groceries',
     currency: 'INR',
+    inviteCode: 'flat-402',
     members: [
       { id: 'mem_rahul', name: 'Rahul (You)', email: 'rahul@crewcash.app', upiId: 'rahul@okaxis', avatarColor: 'bg-indigo-500' },
       { id: 'mem_rohan', name: 'Rohan Mehta', email: 'rohan@example.com', upiId: 'rohan@oksbi', avatarColor: 'bg-blue-500' },

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Group, Expense } from '../../types';
 import { exportExpensesToCsv } from '../../utils/exportCsv';
+import { useApp } from '../../context/AppContext';
 import { Button } from '../common/Button';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import {
@@ -12,6 +13,8 @@ import {
   UserPlus,
   Users,
   X,
+  Share2,
+  Check,
 } from 'lucide-react';
 
 interface GroupHeaderProps {
@@ -33,9 +36,19 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
   onAddMember,
   onRemoveMember,
 }) => {
+  const { showToast } = useApp();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+
+  const handleCopyInviteLink = () => {
+    const inviteUrl = `${window.location.origin}/join/${group.inviteCode || group.id}`;
+    navigator.clipboard.writeText(inviteUrl);
+    setCopiedInvite(true);
+    showToast('Invite link copied to clipboard!');
+    setTimeout(() => setCopiedInvite(false), 2500);
+  };
 
   const handleExportCsv = () => {
     exportExpensesToCsv(group, expenses);
@@ -76,6 +89,23 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
           </Link>
 
           <div className="flex items-center gap-2">
+            {/* Share Invite Button */}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleCopyInviteLink}
+              icon={
+                copiedInvite ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                ) : (
+                  <Share2 className="h-3.5 w-3.5" />
+                )
+              }
+              title="Copy shareable invite link for friends"
+            >
+              {copiedInvite ? 'Link Copied!' : 'Invite Friends'}
+            </Button>
+
             {/* Export CSV button */}
             <Button
               size="sm"

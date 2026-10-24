@@ -1,6 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Group, Expense, Settlement, Activity, Member } from '../types';
 import { storage } from '../services/storage';
+import { supabase, isSupabaseConfigured } from '../services/supabase/client';
+import {
+  signInWithEmail,
+  signUpWithEmail as authSignUp,
+  signOutUser,
+  getCurrentSession,
+} from '../services/supabase/auth';
+import { User } from '@supabase/supabase-js';
 
 interface Toast {
   id: string;
@@ -16,19 +24,38 @@ interface AppContextType {
   currentUserId: string;
   isDarkMode: boolean;
   isLoading: boolean;
+  isSupabase: boolean;
+  authUser: User | null;
+  isAuthModalOpen: boolean;
+  authModalMode: 'login' | 'signup';
   toasts: Toast[];
+
+  // Toast actions
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
   removeToast: (id: string) => void;
   toggleDarkMode: () => void;
   setCurrentUser: (id: string) => Promise<void>;
   refreshData: () => Promise<void>;
 
+  // Auth actions
+  openAuthModal: (mode?: 'login' | 'signup') => void;
+  closeAuthModal: () => void;
+  loginWithEmail: (email: string, pass: string) => Promise<void>;
+  signUpWithEmail: (email: string, pass: string, name: string) => Promise<void>;
+  signOut: () => Promise<void>;
+
   // Group actions
-  createGroup: (name: string, description: string, currency: string, initialMembers: { name: string; upiId?: string }[]) => Promise<Group>;
+  createGroup: (
+    name: string,
+    description: string,
+    currency: string,
+    initialMembers: { name: string; upiId?: string }[]
+  ) => Promise<Group>;
   updateGroup: (group: Group) => Promise<void>;
   deleteGroup: (groupId: string) => Promise<void>;
   addMemberToGroup: (groupId: string, name: string, upiId?: string) => Promise<Member>;
   removeMemberFromGroup: (groupId: string, memberId: string) => Promise<void>;
+  joinGroupViaInvite: (inviteCode: string, memberName?: string, upiId?: string) => Promise<Group>;
 
   // Expense actions
   createExpense: (expense: Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Expense>;
@@ -70,6 +97,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [currentUserId, setCurrentUserIdState] = useState<string>('mem_rahul');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [toasts, setToasts] = useState<Toast[]>([]);
+
+  // Supabase Auth States
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
+  const isSupabase = isSupabaseConfigured();
+
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('crewcash_dark_mode');
@@ -129,9 +163,59 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [showToast]);
 
+  // Supabase Session Listener
   useEffect(() => {
-    refreshData();
-  }, [refreshData]);
+    if (!isSupabase || !supabase) {
+      refreshData();
+      return;
+    }
+
+    getCurrentSession().then(({ user }) => {
+      setAuthUser(user);
+      if (user) {
+        setCurrentUserIdState(user.id);
+      }
+      refreshData();
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const user = session?.user || null;
+      setAuthUser(user);
+      if (user) {
+        setCurrentUserIdState(user.id);
+      }
+      await refreshData();
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [isSupabase, refreshData]);
+
+  // Auth Operations
+  const openAuthModal = (mode: 'login' | 'signup' = 'login') => {
+    setAuthModalMode(mode);
+    setIsAuthModalOpen(true);
+  };
+
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+  };
+
+  const loginWithEmail = async (email: string, pass: string) => {
+    await signInWithEmail(email, pass);
+    showToast('Signed in successfully!');
+  };
+
+  const signUpWithEmail = async (email: string, pass: string, name: string) => {
+    await authSignUp(email, pass, name);
+    showToast('Account created! Welcome to Crewcash.');
+  };
+
+  const signOut = async () => {
+    await signOutUser();
+    showToast('Signed out', 'info');
+  };
 
   const setCurrentUser = async (id: string) => {
     await storage.setCurrentUserId(id);
@@ -147,18 +231,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     initialMembers: { name: string; upiId?: string }[]
   ): Promise<Group> => {
     const groupId = `grp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const randomCode = `${name
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '-')
+      .slice(0, 8)}-${Math.random().toString(36).substring(2, 6)}`;
+
+    const currentUserName =
+      authUser?.user_metadata?.full_name || authUser?.email?.split('@')[0] || 'You';
+
     const members: Member[] = initialMembers.map((m, index) => ({
       id: index === 0 ? currentUserId : `mem_${Date.now()}_${index}`,
-      name: m.name.trim(),
+      userId: index === 0 && authUser ? authUser.id : undefined,
+      name: index === 0 && authUser ? currentUserName : m.name.trim(),
       upiId: m.upiId?.trim() || undefined,
       avatarColor: AVATAR_COLORS[index % AVATAR_COLORS.length],
     }));
 
-    // If current user is not in the list, ensure they are added
-    if (!members.some((m) => m.id === currentUserId)) {
+    // Ensure current user is in the group members list
+    if (!members.some((m) => m.id === currentUserId || (authUser && m.userId === authUser.id))) {
       members.unshift({
         id: currentUserId,
-        name: 'You',
+        userId: authUser?.id,
+        name: currentUserName,
         avatarColor: AVATAR_COLORS[0],
       });
     }
@@ -168,6 +262,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       name: name.trim(),
       description: description.trim() || undefined,
       currency,
+      inviteCode: randomCode,
+      createdBy: authUser?.id,
       members,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -239,7 +335,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const group = groups.find((g) => g.id === groupId);
     if (!group) throw new Error('Group not found');
 
-    // Check if member is part of any active expenses in this group
     const groupExpenses = expenses.filter((e) => e.groupId === groupId);
     const hasExpenses = groupExpenses.some(
       (e) =>
@@ -268,6 +363,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     await refreshData();
     showToast('Member removed from group');
+  };
+
+  const joinGroupViaInvite = async (
+    inviteCode: string,
+    memberName?: string,
+    upiId?: string
+  ): Promise<Group> => {
+    const joinedGroup = await storage.joinGroupViaInvite(inviteCode, memberName, upiId);
+    await refreshData();
+    showToast(`Joined "${joinedGroup.name}"!`);
+    return joinedGroup;
   };
 
   // Expense operations
@@ -401,17 +507,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         currentUserId,
         isDarkMode,
         isLoading,
+        isSupabase,
+        authUser,
+        isAuthModalOpen,
+        authModalMode,
         toasts,
         showToast,
         removeToast,
         toggleDarkMode,
         setCurrentUser,
         refreshData,
+        openAuthModal,
+        closeAuthModal,
+        loginWithEmail,
+        signUpWithEmail,
+        signOut,
         createGroup,
         updateGroup,
         deleteGroup,
         addMemberToGroup,
         removeMemberFromGroup,
+        joinGroupViaInvite,
         createExpense,
         updateExpense,
         deleteExpense,

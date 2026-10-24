@@ -1,8 +1,12 @@
 import { DataStore } from './types';
 import { LocalStorageStore } from './localStorageStore';
+import { SupabaseStore } from './supabaseStore';
+import { isSupabaseConfigured } from '../supabase/client';
 
-// In the future, this can be swapped with new SupabaseStore() or new FirebaseStore()
-export const storage: DataStore = new LocalStorageStore();
+export const storage: DataStore = isSupabaseConfigured()
+  ? new SupabaseStore()
+  : new LocalStorageStore();
 
 export * from './types';
 export * from './demoData';
+export { isSupabaseConfigured };

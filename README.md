@@ -141,12 +141,13 @@ crewcash/
 
 - Node.js (v18+)
 - pnpm / npm / yarn
+- (Optional) Supabase project for real-time cloud sync and multi-user sharing
 
-### Installation
+### Installation & Local Run
 
 1. Navigate to the project directory:
    ```bash
-   cd crewcash
+   cd C:\Projects\crewcash
    ```
 
 2. Install dependencies:
@@ -154,18 +155,34 @@ crewcash/
    pnpm install
    ```
 
-3. Start the development server:
+3. Configure Environment Variables (Optional for Supabase mode):
+   - Copy `.env.example` to `.env.local`:
+     ```bash
+     cp .env.example .env.local
+     ```
+   - In `.env.local`, set your Supabase publishable key:
+     ```env
+     VITE_SUPABASE_URL=https://kudforchempglafdahaa.supabase.co
+     VITE_SUPABASE_PUBLISHABLE_KEY=your_actual_publishable_or_anon_key
+     ```
+   - *Note: If `.env.local` is omitted or the key is blank, Crewcash automatically runs in LocalStorage mode with full offline functionality!*
+
+4. Run Database Migrations (for Supabase):
+   - Open your Supabase Dashboard -> **SQL Editor**.
+   - Copy the contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+
+5. Start the development server:
    ```bash
    pnpm dev
    ```
    Open your browser at `http://localhost:5173`.
 
-4. Run unit tests:
+6. Run unit tests:
    ```bash
    pnpm test
    ```
 
-5. Build for production:
+7. Build for production:
    ```bash
    pnpm build
    ```

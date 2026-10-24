@@ -23,6 +23,8 @@ export interface Member {
   email?: string;
   upiId?: string;
   avatarColor?: string;
+  userId?: string;
+  role?: string;
 }
 
 export interface ExpensePayer {
@@ -89,9 +91,17 @@ export interface Group {
   name: string;
   description?: string;
   currency: string;
+  inviteCode?: string;
+  createdBy?: string;
   members: Member[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AuthUser {
+  id: string;
+  email?: string;
+  name?: string;
 }
 
 export interface MemberBalance {
