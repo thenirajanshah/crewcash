@@ -1,5 +1,5 @@
 import { DataStore } from './types';
-import { Group, Expense, Settlement, Activity, Member } from '../../types';
+import { Group, GroupInvitePreview, Expense, Settlement, Activity, Member } from '../../types';
 import {
   DEMO_GROUPS,
   DEMO_EXPENSES,
@@ -62,6 +62,25 @@ export class LocalStorageStore implements DataStore {
           g.id.toLowerCase() === inviteCode.toLowerCase()
       ) || null
     );
+  }
+
+  async getGroupInvitePreview(inviteCode: string): Promise<GroupInvitePreview | null> {
+    const group = await this.getGroupByInviteCode(inviteCode);
+    if (!group) return null;
+    return {
+      id: group.id,
+      name: group.name,
+      description: group.description,
+      memberCount: group.members.length,
+    };
+  }
+
+  async joinGroupByInviteCode(
+    code: string,
+    memberName?: string,
+    upi?: string
+  ): Promise<Group> {
+    return this.joinGroupViaInvite(code, memberName, upi);
   }
 
   async joinGroupViaInvite(

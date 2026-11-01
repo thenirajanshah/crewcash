@@ -36,6 +36,20 @@ export async function signInWithEmail(email: string, password: string) {
   return data;
 }
 
+export async function signInWithGoogle(redirectTo?: string) {
+  if (!supabase) throw new Error('Supabase is not configured');
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: redirectTo || window.location.href,
+    },
+  });
+
+  if (error) throw error;
+  return data;
+}
+
 export async function signOutUser() {
   if (!supabase) return;
   const { error } = await supabase.auth.signOut();

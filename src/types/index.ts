@@ -98,6 +98,13 @@ export interface Group {
   updatedAt: string;
 }
 
+export interface GroupInvitePreview {
+  id: string;
+  name: string;
+  description?: string;
+  memberCount: number;
+}
+
 export interface AuthUser {
   id: string;
   email?: string;

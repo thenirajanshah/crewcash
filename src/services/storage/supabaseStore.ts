@@ -1,5 +1,5 @@
 import { DataStore } from './types';
-import { Group, Expense, Settlement, Activity, Member } from '../../types';
+import { Group, GroupInvitePreview, Expense, Settlement, Activity, Member } from '../../types';
 import { supabase } from '../supabase/client';
 
 export class SupabaseStore implements DataStore {
@@ -58,22 +58,75 @@ export class SupabaseStore implements DataStore {
     return this.mapGroup(data);
   }
 
-  async joinGroupViaInvite(
-    inviteCode: string,
+  async getGroupInvitePreview(inviteCode: string): Promise<GroupInvitePreview | null> {
+    const cleanCode = inviteCode.trim();
+
+    // Call SECURITY DEFINER RPC granted to anon and authenticated
+    const { data, error } = await this.client.rpc('get_group_by_invite_code', {
+      code: cleanCode,
+    });
+
+    if (!error && data) {
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row && row.id) {
+        return {
+          id: row.id,
+          name: row.name,
+          description: row.description || undefined,
+          memberCount: Number(row.member_count || 0),
+        };
+      }
+    }
+
+    if (error) {
+      console.warn('RPC get_group_by_invite_code notice/fallback:', error.message);
+    }
+
+    // Fallback: if already authenticated, try standard table select
+    const fallbackGroup = await this.getGroupByInviteCode(cleanCode);
+    if (fallbackGroup) {
+      return {
+        id: fallbackGroup.id,
+        name: fallbackGroup.name,
+        description: fallbackGroup.description,
+        memberCount: fallbackGroup.members.length,
+      };
+    }
+
+    return null;
+  }
+
+  async joinGroupByInviteCode(
+    code: string,
     memberName?: string,
-    upiId?: string
+    upi?: string
   ): Promise<Group> {
-    // Attempt RPC first
-    const { data: rpcGroup, error: rpcError } = await this.client.rpc('join_group_via_invite', {
-      invite_code_param: inviteCode.trim(),
-      member_name_param: memberName || null,
-      upi_id_param: upiId || null,
+    const cleanCode = code.trim();
+
+    // Call SECURITY DEFINER RPC granted to authenticated
+    const { data: rpcGroup, error: rpcError } = await this.client.rpc('join_group_by_invite_code', {
+      code: cleanCode,
+      member_name: memberName?.trim() || null,
+      upi: upi?.trim() || null,
     });
 
     if (rpcError) {
-      console.warn('RPC join_group_via_invite error, falling back to manual insert:', rpcError);
-      const group = await this.getGroupByInviteCode(inviteCode);
-      if (!group) throw new Error('Invalid invite code');
+      console.warn('RPC join_group_by_invite_code error, attempting fallback:', rpcError.message);
+      // Fallback 1: legacy RPC join_group_via_invite
+      const { data: legacyGroup, error: legacyError } = await this.client.rpc('join_group_via_invite', {
+        invite_code_param: cleanCode,
+        member_name_param: memberName || null,
+        upi_id_param: upi || null,
+      });
+
+      if (!legacyError && legacyGroup) {
+        const reloaded = await this.getGroup(legacyGroup.id);
+        return reloaded || (legacyGroup as Group);
+      }
+
+      // Fallback 2: direct insert if group can be queried
+      const group = await this.getGroupByInviteCode(cleanCode);
+      if (!group) throw new Error(rpcError.message || 'Invalid invite code or group not found');
 
       const user = (await this.client.auth.getUser()).data.user;
       if (!user) throw new Error('You must be logged in to join this group');
@@ -87,7 +140,7 @@ export class SupabaseStore implements DataStore {
         group_id: group.id,
         user_id: user.id,
         name: memberName?.trim() || user.user_metadata?.full_name || 'Friend',
-        upi_id: upiId?.trim() || null,
+        upi_id: upi?.trim() || null,
       });
 
       if (insErr) throw insErr;
@@ -97,6 +150,14 @@ export class SupabaseStore implements DataStore {
 
     const reloaded = await this.getGroup(rpcGroup.id);
     return reloaded || (rpcGroup as Group);
+  }
+
+  async joinGroupViaInvite(
+    inviteCode: string,
+    memberName?: string,
+    upiId?: string
+  ): Promise<Group> {
+    return this.joinGroupByInviteCode(inviteCode, memberName, upiId);
   }
 
   async saveGroup(group: Group): Promise<Group> {

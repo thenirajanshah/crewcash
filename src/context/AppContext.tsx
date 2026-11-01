@@ -5,6 +5,7 @@ import { supabase, isSupabaseConfigured } from '../services/supabase/client';
 import {
   signInWithEmail,
   signUpWithEmail as authSignUp,
+  signInWithGoogle,
   signOutUser,
   getCurrentSession,
 } from '../services/supabase/auth';
@@ -42,6 +43,7 @@ interface AppContextType {
   closeAuthModal: () => void;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
   signUpWithEmail: (email: string, pass: string, name: string) => Promise<void>;
+  loginWithGoogle: (redirectTo?: string) => Promise<void>;
   signOut: () => Promise<void>;
 
   // Group actions
@@ -210,6 +212,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signUpWithEmail = async (email: string, pass: string, name: string) => {
     await authSignUp(email, pass, name);
     showToast('Account created! Welcome to Crewcash.');
+  };
+
+  const loginWithGoogle = async (redirectTo?: string) => {
+    await signInWithGoogle(redirectTo || window.location.href);
   };
 
   const signOut = async () => {
@@ -521,6 +527,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         closeAuthModal,
         loginWithEmail,
         signUpWithEmail,
+        loginWithGoogle,
         signOut,
         createGroup,
         updateGroup,
