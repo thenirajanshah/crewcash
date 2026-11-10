@@ -8,3 +8,17 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <App />
   </React.StrictMode>
 );
+
+// Register PWA Service Worker for offline app shell caching
+if ('serviceWorker' in navigator && typeof window !== 'undefined') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((registration) => {
+        console.log('Crewcash PWA Service Worker registered:', registration.scope);
+      })
+      .catch((err) => {
+        console.warn('Crewcash Service Worker registration failed:', err);
+      });
+  });
+}

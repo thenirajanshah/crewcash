@@ -409,3 +409,44 @@ create policy "Group members can insert activities"
   on public.activities for insert
   to authenticated
   with check (public.is_group_member(group_id, auth.uid()) or public.is_group_creator(group_id, auth.uid()));
+
+-- ==============================================================================
+-- 10. REALTIME PUBLICATIONS
+-- ==============================================================================
+alter table public.groups replica identity full;
+alter table public.group_members replica identity full;
+alter table public.expenses replica identity full;
+alter table public.settlements replica identity full;
+alter table public.activities replica identity full;
+
+do $$
+begin
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    create publication supabase_realtime;
+  end if;
+
+  begin
+    alter publication supabase_realtime add table public.groups;
+  exception when duplicate_object then null;
+  end;
+
+  begin
+    alter publication supabase_realtime add table public.group_members;
+  exception when duplicate_object then null;
+  end;
+
+  begin
+    alter publication supabase_realtime add table public.expenses;
+  exception when duplicate_object then null;
+  end;
+
+  begin
+    alter publication supabase_realtime add table public.settlements;
+  exception when duplicate_object then null;
+  end;
+
+  begin
+    alter publication supabase_realtime add table public.activities;
+  exception when duplicate_object then null;
+  end;
+end $$;

@@ -36,7 +36,7 @@ interface AppContextType {
   removeToast: (id: string) => void;
   toggleDarkMode: () => void;
   setCurrentUser: (id: string) => Promise<void>;
-  refreshData: () => Promise<void>;
+  refreshData: (silent?: boolean) => Promise<void>;
 
   // Auth actions
   openAuthModal: (mode?: 'login' | 'signup') => void;
@@ -56,6 +56,7 @@ interface AppContextType {
   updateGroup: (group: Group) => Promise<void>;
   deleteGroup: (groupId: string) => Promise<void>;
   addMemberToGroup: (groupId: string, name: string, upiId?: string) => Promise<Member>;
+  updateMemberUpi: (groupId: string, memberId: string, upiId: string) => Promise<void>;
   removeMemberFromGroup: (groupId: string, memberId: string) => Promise<void>;
   joinGroupViaInvite: (inviteCode: string, memberName?: string, upiId?: string) => Promise<Group>;
 
@@ -142,9 +143,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsDarkMode((prev) => !prev);
   };
 
-  const refreshData = useCallback(async () => {
+  const refreshData = useCallback(async (silent = false) => {
     try {
-      setIsLoading(true);
+      if (!silent) setIsLoading(true);
       const [g, e, s, a, u] = await Promise.all([
         storage.getGroups(),
         storage.getExpenses(),
@@ -159,9 +160,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCurrentUserIdState(u);
     } catch (err) {
       console.error('Failed to load data from storage:', err);
-      showToast('Error loading data', 'error');
+      if (!silent) showToast('Error loading data', 'error');
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, [showToast]);
 
@@ -191,6 +192,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     return () => {
       authListener.subscription.unsubscribe();
+    };
+  }, [isSupabase, refreshData]);
+
+  // Supabase Realtime Subscriptions for live updates
+  useEffect(() => {
+    if (!isSupabase || !supabase) return;
+
+    const client = supabase;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const handleRealtimeChange = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        refreshData(true);
+      }, 150);
+    };
+
+    const channel = client
+      .channel('crewcash-realtime-all')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'expenses' },
+        handleRealtimeChange
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'settlements' },
+        handleRealtimeChange
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'group_members' },
+        handleRealtimeChange
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'groups' },
+        handleRealtimeChange
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'activities' },
+        handleRealtimeChange
+      )
+      .subscribe();
+
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      client.removeChannel(channel);
     };
   }, [isSupabase, refreshData]);
 
@@ -335,6 +384,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await refreshData();
     showToast(`Added ${newMember.name} to ${group.name}`);
     return newMember;
+  };
+
+  const updateMemberUpi = async (
+    groupId: string,
+    memberId: string,
+    upiId: string
+  ): Promise<void> => {
+    const group = groups.find((g) => g.id === groupId);
+    if (!group) throw new Error('Group not found');
+
+    const cleanUpi = upiId.trim() || undefined;
+    const updatedMembers = group.members.map((m) =>
+      m.id === memberId ? { ...m, upiId: cleanUpi } : m
+    );
+
+    const updatedGroup: Group = {
+      ...group,
+      members: updatedMembers,
+      updatedAt: new Date().toISOString(),
+    };
+
+    await storage.saveGroup(updatedGroup);
+    await refreshData(true);
+    showToast('UPI ID updated');
   };
 
   const removeMemberFromGroup = async (groupId: string, memberId: string): Promise<void> => {
@@ -533,6 +606,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateGroup,
         deleteGroup,
         addMemberToGroup,
+        updateMemberUpi,
         removeMemberFromGroup,
         joinGroupViaInvite,
         createExpense,

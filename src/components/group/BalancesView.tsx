@@ -2,6 +2,8 @@ import React from 'react';
 import { Group, Expense, Settlement, DebtTransfer } from '../../types';
 import { calculateGroupBalances, simplifyDebts } from '../../utils/debts';
 import { formatCurrency } from '../../utils/currency';
+import { createBalanceReminderWhatsAppLink } from '../../utils/whatsapp';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import { SimplifiedDebts } from './SimplifiedDebts';
 
 interface BalancesViewProps {
@@ -29,6 +31,15 @@ export const BalancesView: React.FC<BalancesViewProps> = ({
 
   const simplifiedTransfers = simplifyDebts(netBalancesRecord);
 
+  const handleRemindMember = (memberName: string, owedAmount: number) => {
+    const url = createBalanceReminderWhatsAppLink({
+      memberName,
+      amountStr: formatCurrency(Math.abs(owedAmount), group.currency),
+      groupName: group.name,
+    });
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div className="space-y-6">
       {/* Simplified Debts Box */}
@@ -36,6 +47,8 @@ export const BalancesView: React.FC<BalancesViewProps> = ({
         transfers={simplifiedTransfers}
         members={group.members}
         currency={group.currency}
+        groupId={group.id}
+        groupName={group.name}
         onSettleUp={(t) => onSettleUp(t)}
       />
 
@@ -92,7 +105,7 @@ export const BalancesView: React.FC<BalancesViewProps> = ({
                 </div>
 
                 {/* Amounts Breakdown */}
-                <div className="flex items-center justify-between sm:justify-end gap-6 text-xs pl-12 sm:pl-0">
+                <div className="flex items-center justify-between sm:justify-end gap-5 text-xs pl-12 sm:pl-0 flex-wrap">
                   <div className="text-right">
                     <span className="text-[10px] text-slate-400 block uppercase">Paid</span>
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -107,7 +120,7 @@ export const BalancesView: React.FC<BalancesViewProps> = ({
                     </span>
                   </div>
 
-                  <div className="text-right min-w-[100px]">
+                  <div className="text-right min-w-[90px]">
                     <span className="text-[10px] text-slate-400 block uppercase">Net</span>
                     {b.netBalance > 0 ? (
                       <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -123,6 +136,19 @@ export const BalancesView: React.FC<BalancesViewProps> = ({
                       </span>
                     )}
                   </div>
+
+                  {/* Remind on WhatsApp for members who owe money */}
+                  {b.netBalance < 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemindMember(member.name, b.netBalance)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800 transition-colors shrink-0"
+                      title={`Remind ${member.name} on WhatsApp`}
+                    >
+                      <WhatsAppIcon className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>Remind</span>
+                    </button>
+                  )}
                 </div>
               </div>
             );

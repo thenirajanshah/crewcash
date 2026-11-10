@@ -54,16 +54,15 @@ export const SettleUpModal: React.FC<SettleUpModalProps> = ({
   const amountInSubunits = toSubunits(amountStr, group.currency);
 
   const toMember = group.members.find((m) => m.id === toMemberId);
-  const fromMember = group.members.find((m) => m.id === fromMemberId);
 
   const upiLink =
-    toMember && amountInSubunits > 0 && group.currency === 'INR'
+    toMember && toMember.upiId && amountInSubunits > 0 && group.currency === 'INR'
       ? generateUpiLink({
-          upiId: toMember.upiId || `${toMember.name.toLowerCase().replace(/\s+/g, '')}@okaxis`,
+          upiId: toMember.upiId,
           payeeName: toMember.name,
           amountInSubunits,
           currencyCode: group.currency,
-          note: `Crewcash payment from ${fromMember?.name || 'Friend'}`,
+          note: 'Crewcash settle up',
         })
       : null;
 

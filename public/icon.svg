@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#000000" flood-opacity="0.3" />
+    </filter>
+  </defs>
+
+  <!-- Background rounded squircle -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- Inner stylized split circle & card -->
+  <g filter="url(#shadow)">
+    <!-- Main Badge -->
+    <circle cx="256" cy="256" r="160" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.2" stroke-width="6" />
+
+    <!-- Split Arrows & Cash Symbol -->
+    <!-- Center Rupee / Currency stylized glyph -->
+    <path d="M210 170 h92 M210 206 h92 M210 170 v140 M210 242 h56 c26 0 46-18 46-36 0-18-20-36-46-36 M252 242 l58 78" 
+          stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+    <!-- Split Dynamic Arrows (Left incoming, Right outgoing) -->
+    <circle cx="140" cy="256" r="26" fill="url(#accentGrad)" />
+    <path d="M132 256 l8 -8 M132 256 l8 8" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+    <circle cx="372" cy="256" r="26" fill="url(#accentGrad)" />
+    <path d="M368 248 l8 8 M368 264 l8 -8" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+</svg>

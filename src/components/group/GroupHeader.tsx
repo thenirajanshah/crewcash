@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Group, Expense } from '../../types';
 import { exportExpensesToCsv } from '../../utils/exportCsv';
+import { createGroupInviteWhatsAppLink } from '../../utils/whatsapp';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../common/Button';
 import { ConfirmDialog } from '../common/ConfirmDialog';
@@ -48,6 +50,12 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
     setCopiedInvite(true);
     showToast('Invite link copied to clipboard!');
     setTimeout(() => setCopiedInvite(false), 2500);
+  };
+
+  const handleShareWhatsApp = () => {
+    const inviteUrl = `${window.location.origin}/join/${group.inviteCode || group.id}`;
+    const waUrl = createGroupInviteWhatsAppLink(group.name, inviteUrl);
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleExportCsv = () => {
@@ -105,6 +113,17 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
             >
               {copiedInvite ? 'Link Copied!' : 'Invite Friends'}
             </Button>
+
+            {/* Share on WhatsApp Button */}
+            <button
+              onClick={handleShareWhatsApp}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
+              title="Share group invite link on WhatsApp"
+            >
+              <WhatsAppIcon className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Share on WhatsApp</span>
+              <span className="sm:hidden">WhatsApp</span>
+            </button>
 
             {/* Export CSV button */}
             <Button

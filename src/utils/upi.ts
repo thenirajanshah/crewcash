@@ -12,8 +12,14 @@ export interface UpiPaymentDetails {
  * Creates a standard UPI deep link for mobile payment apps (Google Pay, PhonePe, Paytm, BHIM, etc.)
  * Format: upi://pay?pa={vpa}&pn={name}&am={amount}&cu=INR&tn={note}
  */
-export function generateUpiLink(details: UpiPaymentDetails): string {
-  const { upiId, payeeName, amountInSubunits, note = 'Crewcash Settlement', currencyCode = 'INR' } = details;
+export function generateUpiLink(details: {
+  upiId: string;
+  payeeName: string;
+  amountInSubunits: number;
+  note?: string;
+  currencyCode?: string;
+}): string {
+  const { upiId, payeeName, amountInSubunits, note = 'Crewcash settle up', currencyCode = 'INR' } = details;
 
   const amountInRupees = fromSubunits(amountInSubunits, currencyCode).toFixed(2);
   const cleanUpiId = upiId.trim();
