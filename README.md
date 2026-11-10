@@ -1,4 +1,4 @@
-# Crewcash 💸
+# Crewcash 
 
 A modern, responsive, mobile-first bill-splitting and group expense tracking web app built with React, Vite, TypeScript, and Tailwind CSS.
 
