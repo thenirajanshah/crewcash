@@ -386,10 +386,10 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
             >
               {Object.values(CATEGORIES).map((cat) => (
-                <option key={cat.id} value={cat.id}>
+                <option key={cat.id} value={cat.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                   {cat.icon} {cat.label}
                 </option>
               ))}
@@ -398,16 +398,16 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
         </div>
 
         {/* Paid by section */}
-        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <DollarSign className="h-3.5 w-3.5 text-indigo-500" />
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+              <DollarSign className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
               Paid By
             </span>
             <button
               type="button"
               onClick={() => setIsMultiPayer(!isMultiPayer)}
-              className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 hover:underline transition-colors"
             >
               {isMultiPayer ? 'Switch to single payer' : 'Multiple payers?'}
             </button>
@@ -417,24 +417,27 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
             <select
               value={singlePayerId}
               onChange={(e) => setSinglePayerId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors shadow-xs"
             >
               {group.members.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                   {m.name} {m.id === currentUserId ? '(You)' : ''}
                 </option>
               ))}
             </select>
           ) : (
             <div className="space-y-2 mt-2">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
                 Enter amount paid by each person (total must equal{' '}
-                {formatCurrency(totalInSubunits, group.currency)}):
+                <span className="font-bold text-slate-800 dark:text-slate-100">
+                  {formatCurrency(totalInSubunits, group.currency)}
+                </span>
+                ):
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {group.members.map((m) => (
                   <div key={m.id} className="flex items-center gap-2">
-                    <span className="text-xs text-slate-700 dark:text-slate-300 flex-1 truncate">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-200 flex-1 truncate">
                       {m.name}
                     </span>
                     <input
@@ -445,7 +448,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                       onChange={(e) =>
                         setCustomPayers({ ...customPayers, [m.id]: e.target.value })
                       }
-                      className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs text-right"
+                      className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs text-right font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
                     />
                   </div>
                 ))}
@@ -455,40 +458,43 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
         </div>
 
         {/* Split Section */}
-        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5 text-indigo-500" />
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
               Split Method
             </span>
             <button
               type="button"
               onClick={handleSelectAllParticipants}
-              className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 hover:underline transition-colors"
             >
               Select all members
             </button>
           </div>
 
           {/* Split Type Selector Pills */}
-          <div className="grid grid-cols-4 gap-1.5 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-xl text-xs mb-3 font-semibold">
-            {(['EQUAL', 'EXACT', 'PERCENTAGE', 'SHARES'] as SplitType[]).map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => setSplitType(type)}
-                className={`py-1.5 rounded-lg text-center transition-all ${
-                  splitType === type
-                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {type === 'EQUAL' && '= Equal'}
-                {type === 'EXACT' && '₹ Exact'}
-                {type === 'PERCENTAGE' && '% Pct'}
-                {type === 'SHARES' && '÷ Shares'}
-              </button>
-            ))}
+          <div className="grid grid-cols-4 gap-1.5 p-1 bg-slate-200/80 dark:bg-slate-900 border border-slate-300/60 dark:border-slate-800 rounded-xl text-xs mb-3 font-semibold">
+            {(['EQUAL', 'EXACT', 'PERCENTAGE', 'SHARES'] as SplitType[]).map((type) => {
+              const isActive = splitType === type;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setSplitType(type)}
+                  className={`py-1.5 px-1 rounded-lg text-center transition-all ${
+                    isActive
+                      ? 'bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-sm font-bold border border-slate-200/60 dark:border-transparent'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-slate-800/60'
+                  }`}
+                >
+                  {type === 'EQUAL' && '= Equal'}
+                  {type === 'EXACT' && '₹ Exact'}
+                  {type === 'PERCENTAGE' && '% Pct'}
+                  {type === 'SHARES' && '÷ Shares'}
+                </button>
+              );
+            })}
           </div>
 
           {/* Participants list with checkboxes & input values */}
@@ -502,8 +508,8 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                   key={member.id}
                   className={`flex items-center justify-between p-2 rounded-xl border transition-colors ${
                     isSelected
-                      ? 'bg-white dark:bg-slate-800 border-indigo-200 dark:border-indigo-900/50'
-                      : 'bg-slate-100/50 dark:bg-slate-900/40 border-transparent opacity-60'
+                      ? 'bg-white dark:bg-slate-900 border-indigo-200 dark:border-indigo-900/60 shadow-xs'
+                      : 'bg-slate-100/70 dark:bg-slate-900/30 border-transparent opacity-60'
                   }`}
                 >
                   <label className="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
@@ -511,9 +517,15 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => toggleParticipant(member.id)}
-                      className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                      className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"
                     />
-                    <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+                    <span
+                      className={`text-xs truncate ${
+                        isSelected
+                          ? 'font-semibold text-slate-800 dark:text-slate-100'
+                          : 'font-normal text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
                       {member.name} {member.id === currentUserId ? '(You)' : ''}
                     </span>
                   </label>
@@ -534,7 +546,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                                 [member.id]: e.target.value,
                               })
                             }
-                            className="w-24 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-right font-medium"
+                            className="w-24 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs text-right font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
                           />
                         </div>
                       )}
@@ -554,9 +566,9 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                                 [member.id]: e.target.value,
                               })
                             }
-                            className="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-right font-medium"
+                            className="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs text-right font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
                           />
-                          <span className="text-xs text-slate-400">%</span>
+                          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">%</span>
                         </div>
                       )}
 
@@ -574,14 +586,14 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                                 [member.id]: e.target.value,
                               })
                             }
-                            className="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-right font-medium"
+                            className="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs text-right font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
                           />
-                          <span className="text-xs text-slate-400">shares</span>
+                          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">shares</span>
                         </div>
                       )}
 
                       {/* Calculated amount pill */}
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 min-w-[70px] text-right">
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100 min-w-[70px] text-right">
                         {formatCurrency(calculatedShare, group.currency)}
                       </span>
                     </div>

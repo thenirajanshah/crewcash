@@ -112,39 +112,39 @@ export const SettleUpModal: React.FC<SettleUpModalProps> = ({
         )}
 
         {/* Transfer diagram */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div className="flex-1">
-            <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
               Payer (Who Paid)
             </label>
             <select
               value={fromMemberId}
               onChange={(e) => setFromMemberId(e.target.value)}
-              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
             >
               {group.members.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                   {m.name} {m.id === currentUserId ? '(You)' : ''}
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="flex items-center text-indigo-500 pt-4">
+          <div className="flex items-center text-indigo-500 dark:text-indigo-400 pt-4">
             <ArrowRight className="h-5 w-5" />
           </div>
 
           <div className="flex-1">
-            <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
               Recipient (Who Got Paid)
             </label>
             <select
               value={toMemberId}
               onChange={(e) => setToMemberId(e.target.value)}
-              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
             >
               {group.members.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                   {m.name} {m.id === currentUserId ? '(You)' : ''}
                 </option>
               ))}
