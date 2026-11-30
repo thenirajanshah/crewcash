@@ -208,3 +208,8 @@ The greedy simplifier pairs the highest debtor with the highest creditor and emi
 2. `Charlie pays Alice ₹100`
 
 Once Bob and Charlie pay Alice (recorded via **Settle Up**), all balances return to **₹0.00 (All Settled Up 🎉)**.
+
+
+
+## Development workflow
+Changes go through feature branches and pull requests, and CI runs on every PR.
