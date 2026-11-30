@@ -1,4 +1,6 @@
-# Crewcash 
+# Crewcash
+
+[![CI](https://github.com/thenirajanshah/crewcash/actions/workflows/ci.yml/badge.svg)](https://github.com/thenirajanshah/crewcash/actions/workflows/ci.yml)
 
 A modern, responsive, mobile-first bill-splitting and group expense tracking web app built with React, Vite, TypeScript, and Tailwind CSS.
 
