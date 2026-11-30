@@ -8,7 +8,7 @@ Crewcash lets friends, roommates, and trip crews track shared expenses, split bi
 
 ---
 
-## ✨ Features
+##  Features
 
 1. **Groups Management**
    - Create, edit, and delete groups (e.g. *"Goa Trip 🏖️"*, *"Flat 402 Roomies 🏠"*).
@@ -189,9 +189,10 @@ crewcash/
    pnpm build
    ```
 
+
 ---
 
-## 🧮 Debt Simplification Example
+##  Debt Simplification Example
 
 Suppose in a group of 3 members:
 - **Alice** paid ₹300 for lunch (split equally ₹100 each).
@@ -211,5 +212,10 @@ Once Bob and Charlie pay Alice (recorded via **Settle Up**), all balances return
 
 
 
+
 ## Development workflow
 Changes go through feature branches and pull requests, and CI runs on every PR.
+
+##Feature branch
+Tested the branch workflow
+
