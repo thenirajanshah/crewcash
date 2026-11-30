@@ -212,5 +212,10 @@ Once Bob and Charlie pay Alice (recorded via **Settle Up**), all balances return
 
 
 
-#Feature branch
+
+## Development workflow
+Changes go through feature branches and pull requests, and CI runs on every PR.
+
+##Feature branch
 Tested the branch workflow
+
