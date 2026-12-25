@@ -4,15 +4,14 @@ import { useApp } from '../context/AppContext';
 import { GroupHeader } from '../components/group/GroupHeader';
 import { ExpenseList } from '../components/group/ExpenseList';
 import { BalancesView } from '../components/group/BalancesView';
-import { ActivityFeed } from '../components/group/ActivityFeed';
 import { AddExpenseModal } from '../components/expense/AddExpenseModal';
 import { SettleUpModal } from '../components/settlement/SettleUpModal';
 import { EditGroupModal } from '../components/group/EditGroupModal';
 import { AddMemberModal } from '../components/group/AddMemberModal';
 import { Expense, DebtTransfer } from '../types';
-import { Receipt, Scale, Clock, Plus } from 'lucide-react';
+import { Receipt, Scale, Plus } from 'lucide-react';
 
-type Tab = 'EXPENSES' | 'BALANCES' | 'ACTIVITY';
+type Tab = 'EXPENSES' | 'BALANCES';
 
 export const GroupDetailPage: React.FC = () => {
   const { groupId } = useParams<{ groupId: string }>();
@@ -22,7 +21,6 @@ export const GroupDetailPage: React.FC = () => {
     groups,
     expenses,
     settlements,
-    activities,
     currentUserId,
     updateGroup,
     deleteGroup,
@@ -67,7 +65,6 @@ export const GroupDetailPage: React.FC = () => {
 
   const groupExpenses = expenses.filter((e) => e.groupId === group.id);
   const groupSettlements = settlements.filter((s) => s.groupId === group.id);
-  const groupActivities = activities.filter((a) => a.groupId === group.id);
 
   const handleOpenAddExpense = () => {
     setExpenseToEdit(null);
@@ -133,21 +130,6 @@ export const GroupDetailPage: React.FC = () => {
             <Scale className="h-4 w-4" />
             <span>Balances & Settle</span>
           </button>
-
-          <button
-            onClick={() => setActiveTab('ACTIVITY')}
-            className={`pb-3 border-b-2 flex items-center gap-2 transition-all ${
-              activeTab === 'ACTIVITY'
-                ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <Clock className="h-4 w-4" />
-            <span>Activity</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
-              {groupActivities.length}
-            </span>
-          </button>
         </div>
       </div>
 
@@ -173,8 +155,6 @@ export const GroupDetailPage: React.FC = () => {
             onSettleUp={handleOpenSettleUp}
           />
         )}
-
-        {activeTab === 'ACTIVITY' && <ActivityFeed activities={groupActivities} />}
       </div>
 
       {/* Floating Action Button (FAB) for adding expenses */}
