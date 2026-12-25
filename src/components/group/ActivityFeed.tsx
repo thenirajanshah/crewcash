@@ -28,6 +28,8 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ activities }) => {
     });
   };
 
+  // comment added 
+
   const getActivityIcon = (type: Activity['type']) => {
     switch (type) {
       case 'EXPENSE_ADDED':
